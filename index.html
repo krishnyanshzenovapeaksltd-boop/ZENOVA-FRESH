@@ -35,6 +35,20 @@
     }
     .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
   </style>
+  <!-- PWA Manifest & iOS App Meta Tags -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0B192C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zenova Fresh" />
+  <link rel="apple-touch-icon" href="/logo.jpg" />
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch((err) => console.warn("SW error:", err));
+      });
+    }
+  </script>
 </head>
 <body class="text-slate-900 min-h-screen flex flex-col">
 
