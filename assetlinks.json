@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.krishnyanshzenovapeaks.fresh.twa",
+        "sha256_cert_fingerprints": ["10:2B:49:6A:66:78:40:45:DE:69:F1:24:D5:F4:AA:13:C1:18:62:78:F7:0A:E6:34:CA:CC:FF:CF:44:1C:30:E6"]
+      }
+    }]
