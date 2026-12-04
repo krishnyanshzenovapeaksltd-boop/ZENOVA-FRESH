@@ -699,12 +699,15 @@
       document.getElementById("cartCount").textContent = count;
       renderCartModal();
     }
-
-    function renderCartModal() {
+function renderCartModal() {
       const list = document.getElementById("cartItemsList");
-      const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
-      document.getElementById("cartTotalDisplay").textContent = total > 0 ? formatNGN(total) : "Quote on Confirm";
-
+      const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      const areaVal = document.getElementById("custArea")?.value || "";
+      const deliveryFee = cart.length > 0 ? Number(areaVal.split("|")[3] || 1500) : 0;
+      const grandTotal = subtotal + deliveryFee;
+      document.getElementById("cartTotalDisplay").textContent = cart.length > 0
+        ? `₦${formatNGN(grandTotal)} (incl. ₦${formatNGN(deliveryFee)} delivery)`
+        : "₦0";
       if (cart.length === 0) {
         list.innerHTML = `<p class="text-center text-slate-400 text-sm py-12">Your basket is empty. Add fresh essentials for 1-hour express delivery.</p>`;
         return;
