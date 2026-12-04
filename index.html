@@ -1037,7 +1037,7 @@
       const id = "custom-" + Date.now();
       await setDoc(doc(db, "products", id), { id, name, category, unit, price, inStock: true, emoji });
       e.target.reset();
-      document.getElementById("newProdEmoji").value = "🛍️";
+     document.getElementById("newProdEmoji").value = "";
       alert("Product added live to storefront!");
     });
 
@@ -1045,7 +1045,7 @@
       const tbody = document.getElementById("adminProductRows");
       tbody.innerHTML = products.map(p => `
         <tr>
-          <td class="p-3 font-bold text-slate-900">${p.emoji || "🛒"} ${p.name}</td>
+        <td class="p-3 font-bold text-slate-900 flex items-center gap-2">${(p.emoji && p.emoji.startsWith('http')) ? `<img src="${p.emoji}" alt="${p.name}" class="w-8 h-8 object-cover rounded-lg inline-block" />` : (p.emoji || "🛒")} <span>${p.name}</span></td>
           <td class="p-3 text-slate-600">${p.category}</td>
           <td class="p-3 text-slate-600">${p.unit}</td>
           <td class="p-3">
