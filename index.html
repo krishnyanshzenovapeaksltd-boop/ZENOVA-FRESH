@@ -1223,27 +1223,108 @@
     const previewImg = document.getElementById("newProdPreview");
     const refreshBtn = document.getElementById("refreshImgBtn");
 
+    // Instant, reliable grocery & produce photo bank (works offline/fast with zero API blocks)
+    const GROCERY_PHOTOS = {
+      tomato: [
+        "https://images.unsplash.com/photo-1546470427-e26264be0b11?auto=format&fit=crop&w=400&q=80",
+        "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400&q=80"
+      ],
+      onion: ["https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=400&q=80"],
+      potato: ["https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400&q=80"],
+      pepper: ["https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=400&q=80"],
+      carrot: ["https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=400&q=80"],
+      cucumber: ["https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?auto=format&fit=crop&w=400&q=80"],
+      cabbage: ["https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=400&q=80"],
+      spinach: ["https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=400&q=80"],
+      banana: ["https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80"],
+      plantain: ["https://images.unsplash.com/photo-1603833665858-e61d17a86224?auto=format&fit=crop&w=400&q=80"],
+      apple: ["https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80"],
+      orange: ["https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=400&q=80"],
+      mango: ["https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=400&q=80"],
+      pineapple: ["https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=400&q=80"],
+      watermelon: ["https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=400&q=80"],
+      avocado: ["https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=400&q=80"],
+      ginger: ["https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&q=80"],
+      garlic: ["https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?auto=format&fit=crop&w=400&q=80"],
+      rice: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
+      basmati: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
+      beans: ["https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=400&q=80"],
+      lentil: ["https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=400&q=80"],
+      dal: ["https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=400&q=80"],
+      flour: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
+      atta: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
+      bread: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
+      milk: ["https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80"],
+      egg: ["https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=400&q=80"],
+      butter: ["https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=400&q=80"],
+      cheese: ["https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=400&q=80"],
+      paneer: ["https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80"],
+      oil: ["https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80"],
+      ghee: ["https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80"],
+      spice: ["https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&q=80"],
+      masala: ["https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&q=80"],
+      turmeric: ["https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&q=80"],
+      tea: ["https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=400&q=80"],
+      coffee: ["https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=400&q=80"],
+      sugar: ["https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=400&q=80"],
+      salt: ["https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?auto=format&fit=crop&w=400&q=80"],
+      yam: ["https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=400&q=80"],
+      garri: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
+      chicken: ["https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=400&q=80"],
+      fish: ["https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=80"],
+      toy: ["https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=400&q=80"]
+    };
+
+    function applyPhotoList(urls) {
+      if (!urls || urls.length === 0) return false;
+      photoUrls = urls;
+      photoIndex = 0;
+      imgInput.value = photoUrls[0];
+      previewImg.src = photoUrls[0];
+      return true;
+    }
+
     async function fetchRealProductImage(productName) {
-      if (!productName || productName.trim().length < 3) return;
-      const cleanQuery = productName.replace(/\b\d+\s*(kg|g|ml|l|pcs?|pack|bag|tin|bottle)\b/gi, "").trim();
+      if (!productName || productName.trim().length < 2) return;
+      const lower = productName.toLowerCase();
+
+      // 1. Check instant grocery photo bank first (handles "fresh tomato", "red onions", "basmati rice 5kg", etc.)
+      for (const [keyword, urls] of Object.entries(GROCERY_PHOTOS)) {
+        if (lower.includes(keyword)) {
+          applyPhotoList(urls);
+          return;
+        }
+      }
+
+      // 2. Clean filler words and query OpenFoodFacts + Wikipedia for any other product
+      const cleanQuery = lower
+        .replace(/\b(fresh|organic|raw|pure|natural|best|premium|whole|sliced|local)\b/g, "")
+        .replace(/\b\d+\s*(kg|g|ml|l|pcs?|pack|bag|tin|bottle|loaf|tub)\b/g, "")
+        .trim();
+
+      if (!cleanQuery) return;
 
       try {
-      const endpoint = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanQuery)}&gsrlimit=6&prop=pageimages&pithumbsize=400&format=json&origin=*`;
-        const res = await fetch(endpoint);
-        const data = await res.json();
+        const offRes = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(cleanQuery)}&search_simple=1&action=process&json=1&page_size=6`);
+        const offData = await offRes.json();
+        const offUrls = (offData.products || [])
+          .map(p => p.image_front_small_url || p.image_url)
+          .filter(Boolean);
 
-        if (data.query && data.query.pages) {
-          const urls = Object.values(data.query.pages)
+        if (applyPhotoList(offUrls)) return;
+      } catch (e) {}
+
+      try {
+        const wikiEndpoint = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanQuery)}&gsrlimit=6&prop=pageimages&pithumbsize=400&format=json&origin=*`;
+        const wikiRes = await fetch(wikiEndpoint, {
+          headers: { "Api-User-Agent": "ZenovaFreshAdmin/1.0" }
+        });
+        const wikiData = await wikiRes.json();
+        if (wikiData.query && wikiData.query.pages) {
+          const wikiUrls = Object.values(wikiData.query.pages)
             .map(p => p.thumbnail && p.thumbnail.source)
             .filter(Boolean);
-
-          if (urls.length > 0) {
-            photoUrls = urls;
-            photoIndex = 0;
-            imgInput.value = photoUrls[0];
-            previewImg.src = photoUrls[0];
-          }
-        }
+          applyPhotoList(wikiUrls);
         }
       } catch (err) {
         console.error("Auto image fetch error:", err);
@@ -1253,7 +1334,7 @@
     if (nameInput) {
       nameInput.addEventListener("input", () => {
         clearTimeout(imgTimer);
-        imgTimer = setTimeout(() => fetchRealProductImage(nameInput.value), 500);
+        imgTimer = setTimeout(() => fetchRealProductImage(nameInput.value), 300);
       });
     }
 
@@ -1275,6 +1356,6 @@
       });
     }
   })();
-</script> 
+</script>
 </body>
 </html>
