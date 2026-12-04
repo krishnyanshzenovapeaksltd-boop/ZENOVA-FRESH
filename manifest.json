@@ -1,7 +1,7 @@
 {
   "name": "Zenova Fresh",
   "short_name": "Zenova Fresh",
-  "description": "Instant essentials, absolute freshness. 1-Hour Express Delivery across Ilupeju, Anthony, Maryland, Palmgrove & Ikeja GRA by Krishnyansh Zenova Peaks Ltd.",
+  "description": "Instant essentials, absolute freshness. 1-hour Express Delivery across Ilupeju, Anthony, Maryland, Ikeja & Victoria Island.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -11,16 +11,22 @@
   "categories": ["shopping", "food", "lifestyle"],
   "icons": [
     {
-      "src": "/logo.jpg",
+      "src": "/logo.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/logo.jpg",
+      "src": "/logo.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
