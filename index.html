@@ -73,8 +73,8 @@
 
       <!-- Search Bar -->
       <div class="order-3 md:order-2 w-full md:w-80 lg:w-96">
-        <input id="searchInput" type="text" placeholder="Search Basmati, Garri, Milk, Paneer, Toys..."
-          class="w-full px-4 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400" />
+      <input id="searchInput" name="zenova_catalog_filter_q" type="search" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search Basmati, Garri, Milk, Paneer, Toys..."
+  class="w-full px-4 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
       </div>
 
       <!-- Action Buttons -->
@@ -755,16 +755,18 @@ function renderCartModal() {
       const phone = document.getElementById("custPhone").value.trim();
       const address = document.getElementById("custAddress").value.trim();
       const areaRaw = document.getElementById("custArea").value;
-      const [areaName, coordsStr, deliveryTier] = areaRaw.split("|");
-      const [destLat, destLng] = coordsStr.split(",").map(Number);
-      const method = document.getElementById("paymentMethod").value;
+      const [areaName, coordsStr, deliveryTier, deliveryFeeRaw] = areaRaw.split("|");
+        const deliveryFee = Number(deliveryFeeRaw || 1500);
+        const [destLat, destLng] = coordsStr.split(",").map(Number);
+        const method = document.getElementById("paymentMethod").value;
 
-      if (!name || !email || !phone || !address) {
-        return alert("Please fill in your name, email, WhatsApp phone, and Lagos delivery address.");
-      }
+        if (!name || !email || !phone || !address) {
+          return alert("Please fill in your name, email, WhatsApp phone, and Lagos delivery address.");
+        }
 
-      const totalAmount = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
-      const txRef = "ZF-" + Date.now();
+        const itemsSubtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+        const totalAmount = itemsSubtotal + deliveryFee;
+        const txRef = "ZF-" + Date.now();
 
       if ((method === "paystack" || method === "flutterwave") && totalAmount <= 0) {
         return alert("Some items in your basket are awaiting price confirmation. Please choose 'Pay on Delivery' or 'Direct Bank Transfer' to submit your order.");
