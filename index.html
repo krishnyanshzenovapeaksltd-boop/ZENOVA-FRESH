@@ -1187,11 +1187,29 @@ function renderCartModal() {
       });
     });
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderProducts();
-    });
-
+  let userTypedSearch = false;
+    const searchBoxEl = document.getElementById("searchInput");
+    if (searchBoxEl) {
+      searchBoxEl.addEventListener("pointerdown", () => { userTypedSearch = true; });
+      searchBoxEl.addEventListener("keydown", () => { userTypedSearch = true; });
+      searchBoxEl.addEventListener("input", (e) => {
+        if (!userTypedSearch && e.target.value.includes("@")) {
+          e.target.value = "";
+          searchQuery = "";
+          renderProducts();
+          return;
+        }
+        searchQuery = e.target.value;
+        renderProducts();
+      });
+      setTimeout(() => {
+        if (!userTypedSearch && searchBoxEl.value.includes("@")) {
+          searchBoxEl.value = "";
+          searchQuery = "";
+          renderProducts();
+        }
+      }, 400);
+    } 
     document.getElementById("cartBtn").addEventListener("click", () => document.getElementById("cartModal").classList.remove("hidden"));
     document.getElementById("closeCartBtn").addEventListener("click", () => document.getElementById("cartModal").classList.add("hidden"));
     document.getElementById("trackOrderNavBtn").addEventListener("click", () => openOrderTracker());
