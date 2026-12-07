@@ -38,6 +38,7 @@
   <!-- PWA Manifest & iOS App Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0B192C" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Zenova Fresh" />
@@ -45,7 +46,9 @@
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js").catch((err) => console.warn("SW error:", err));
+        navigator.serviceWorker.register("/sw.js?v=20261207")
+          .then((reg) => reg.update())
+          .catch((err) => console.warn("SW error:", err));
       });
     }
   </script>
@@ -73,13 +76,17 @@
 
       <!-- Search Bar -->
       <div class="order-3 md:order-2 w-full md:w-80 lg:w-96">
-      <input id="searchInput" name="zenova_catalog_filter_q" type="search" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search Basmati, Garri, Milk, Paneer, Toys..."
-  class="w-full px-4 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+        <input id="searchInput" name="zenova_catalog_filter_q" type="search" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Search Basmati, Garri, Milk, Paneer, Toys..."
+          class="w-full px-4 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
       </div>
 
       <!-- Action Buttons -->
       <div class="order-2 md:order-3 flex items-center gap-2 flex-wrap">
         <span id="userGreeting" class="hidden lg:inline-block text-[11px] text-amber-300 font-semibold px-2"></span>
+
+        <button type="button" onclick="window.openPolicyModal('returns')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-500/30 transition">
+          🛡️ Return &amp; Privacy
+        </button>
 
         <button id="trackOrderNavBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold border border-emerald-500/30 transition flex items-center gap-1.5">
           <span>📍 Track Order</span>
@@ -148,8 +155,8 @@
             <button onclick="document.getElementById('trackOrderNavBtn').click()" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-md transition text-center">
               🛵 Track Live Rider Map
             </button>
-            <button onclick="document.getElementById('chatToggleBtn').click()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition text-center">
-              💬 Instant Concierge Chat
+            <button onclick="window.openPolicyModal('returns')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition text-center">
+              🛡️ Return &amp; Privacy Policy
             </button>
           </div>
         </div>
@@ -165,6 +172,62 @@
       </div>
 
       <div id="productGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+
+      <!-- INTERACTIVE RETURN & EXCHANGE ELIGIBILITY CHECKER -->
+      <div id="returnCheckerSection" class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">
+              Strict Hygiene &amp; Quality Policy
+            </span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">Check Item Return &amp; Exchange Eligibility</h3>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Most groceries are strictly non-returnable. Select any item or category below to check eligibility before ordering or submitting a claim.
+            </p>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="window.openPolicyModal('returns')" class="px-3.5 py-2 rounded-xl bg-[#0B192C] text-amber-400 text-xs font-bold hover:bg-slate-800 transition">
+              Read Full Return Policy
+            </button>
+            <button type="button" onclick="window.openPolicyModal('privacy')" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold hover:bg-slate-200 transition">
+              Privacy Policy
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">1. Select Product Category</label>
+            <select id="returnCheckCategory" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold bg-slate-50">
+              <option value="Fruits & Vegetables">🥬 Fruits &amp; Vegetables (Fresh Produce)</option>
+              <option value="Daily Dairy & Bakery">🥛 Daily Dairy &amp; Bakery (Milk, Paneer, Eggs, Bread, Curd)</option>
+              <option value="Indian Groceries">🇮🇳 Indian Groceries (Packaged Rice, Dal, Spices, Ghee)</option>
+              <option value="Nigerian Foodstuffs">🇳🇬 Nigerian Foodstuffs (Garri, Flour, Packaged Staples)</option>
+              <option value="Kids Toys & Essentials">🧸 Kids Toys &amp; Essentials</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">2. Or Select Specific Store Item</label>
+            <select id="returnCheckProduct" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-xs font-semibold bg-slate-50">
+              <option value="">-- Check by Category Above or Pick an Item --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Eligibility Verdict Card -->
+        <div id="returnCheckResult" class="p-4 rounded-2xl border bg-rose-50 border-rose-200 text-rose-950 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="returnStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white">
+              ❌ STRICTLY NO RETURN / NO EXCHANGE
+            </span>
+            <span class="text-[11px] font-bold text-rose-800">Hygiene &amp; Freshness Rule</span>
+          </div>
+          <p id="returnStatusHeadline" class="text-sm font-extrabold">Fruits, Vegetables &amp; Dairy Products are NOT eligible for return, exchange, or refund.</p>
+          <p id="returnStatusDetail" class="text-xs leading-relaxed">
+            Due to food safety and cold-chain standards, perishable items cannot be returned or exchanged once delivered. Please inspect perishable items upon delivery.
+          </p>
+        </div>
+      </div>
     </section>
 
     <!-- OWNER ADMIN DASHBOARD VIEW -->
@@ -188,25 +251,26 @@
       <!-- Add New Product Form -->
       <div class="bg-white/95 backdrop-blur-xs p-5 rounded-2xl shadow-sm border border-slate-200">
         <h3 class="font-bold text-base text-slate-900 mb-3">➕ Add New Product to Store</h3>
-      <form id="addProductForm" class="space-y-3">
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-    <input id="newProdName" type="text" required placeholder="Product Name (e.g., Fresh Tomatoes)" class="px-3 py-2 border rounded-xl text-sm" />
-    <select id="newProdCat" class="px-3 py-2 border rounded-xl text-sm">
-      <option value="Indian Groceries">Indian Groceries</option>
-      <option value="Nigerian Foodstuffs">Nigerian Foodstuffs</option>
-      <option value="Fruits & Vegetables">Fruits & Vegetables</option>
-      <option value="Daily Dairy & Bakery">Daily Dairy & Bakery</option>
-      <option value="Kids Toys & Essentials">Kids Toys & Essentials</option>
-    </select>
-    <input id="newProdUnit" type="text" required placeholder="Unit (e.g., 5kg Bag / 1kg)" class="px-3 py-2 border rounded-xl text-sm" />
-    <input id="newProdPrice" type="number" min="0" required placeholder="Price (₦)" class="px-3 py-2 border rounded-xl text-sm" />
-  </div>
-  <div class="flex flex-wrap items-center gap-2">
-    <img id="newProdPreview" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/320px-Red_Apple.jpg" onerror="this.src='https://placehold.co/80x80?text=Food'" alt="" class="w-11 h-11 object-cover rounded-xl border border-slate-200 shrink-0" />
-    <input id="newProdEmoji" type="text" placeholder="Auto-filled real image URL (or paste your own link)" class="flex-1 min-w-[200px] px-3 py-2 border rounded-xl text-xs" />
-    <button type="button" id="refreshImgBtn" title="Next photo" class="px-3 py-2 border rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold shrink-0">🔄 Next Photo</button>
-    <button type="submit" class="bg-[#0B192C] hover:bg-slate-800 text-amber-400 font-bold text-xs rounded-xl px-5 py-2.5 whitespace-nowrap">Add Item</button>
-      </form>
+        <form id="addProductForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="newProdName" type="text" required placeholder="Product Name (e.g., Fresh Tomatoes)" class="px-3 py-2 border rounded-xl text-sm" />
+            <select id="newProdCat" class="px-3 py-2 border rounded-xl text-sm">
+              <option value="Indian Groceries">Indian Groceries</option>
+              <option value="Nigerian Foodstuffs">Nigerian Foodstuffs</option>
+              <option value="Fruits & Vegetables">Fruits & Vegetables</option>
+              <option value="Daily Dairy & Bakery">Daily Dairy & Bakery</option>
+              <option value="Kids Toys & Essentials">Kids Toys & Essentials</option>
+            </select>
+            <input id="newProdUnit" type="text" required placeholder="Unit (e.g., 5kg Bag / 1kg)" class="px-3 py-2 border rounded-xl text-sm" />
+            <input id="newProdPrice" type="number" min="0" required placeholder="Price (₦)" class="px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <img id="newProdPreview" src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80" onerror="this.src='https://placehold.co/80x80?text=Food'" alt="" class="w-11 h-11 object-cover rounded-xl border border-slate-200 shrink-0" />
+            <input id="newProdEmoji" type="text" placeholder="Auto-filled real image URL (or paste your own link)" class="flex-1 min-w-[200px] px-3 py-2 border rounded-xl text-xs" />
+            <button type="button" id="refreshImgBtn" title="Next photo" class="px-3 py-2 border rounded-xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold shrink-0">🔄 Next Photo</button>
+            <button type="submit" class="bg-[#0B192C] hover:bg-slate-800 text-amber-400 font-bold text-xs rounded-xl px-5 py-2.5 whitespace-nowrap">Add Item</button>
+          </div>
+        </form>
       </div>
 
       <!-- Admin Price & Stock Table -->
@@ -285,14 +349,14 @@
       <!-- Quick Action Chips -->
       <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
         <button type="button" class="chat-quick-btn shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold hover:bg-emerald-100" data-q="1-Hour Delivery Zones">⚡ 1-Hr Delivery Zones</button>
-        <button type="button" class="chat-quick-btn shrink-0 px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-semibold hover:bg-amber-100" data-q="Track My Order">📍 Track Order</button>
-        <button type="button" class="chat-quick-btn shrink-0 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200 font-semibold hover:bg-slate-200" data-q="Payment Options">💳 Payment Help</button>
+        <button type="button" class="chat-quick-btn shrink-0 px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 font-semibold hover:bg-amber-100" data-q="Return Policy">🛡️ Return Rules</button>
+        <button type="button" class="chat-quick-btn shrink-0 px-2.5 py-1 rounded-full bg-slate-100 text-slate-800 border border-slate-200 font-semibold hover:bg-slate-200" data-q="Track My Order">📍 Track Order</button>
       </div>
 
       <!-- Input + Direct WhatsApp Bar -->
       <div class="p-3 bg-white border-t border-slate-200 space-y-2">
         <form id="chatForm" class="flex gap-1.5">
-          <input id="chatInput" type="text" placeholder="Ask about delivery, items, prices..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-emerald-500" />
+          <input id="chatInput" type="text" placeholder="Ask about delivery, returns, items..." class="flex-1 px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-emerald-500" />
           <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#0B192C] hover:bg-slate-800 text-amber-400 font-bold text-xs">Send</button>
         </form>
         <a href="https://wa.me/2349067862223?text=Hello%20Zenova%20Fresh!%20I%20would%20like%20assistance%20with%20an%20order." target="_blank" rel="noopener"
@@ -330,28 +394,28 @@
       <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2.5">
         <div class="flex justify-between text-sm font-extrabold">
           <span>Total Payable:</span>
-          <span id="cartTotalDisplay" class="text-emerald-700 text-lg">₦0</span>
+          <span id="cartTotalDisplay" class="text-emerald-700 text-base">₦0</span>
         </div>
 
         <input id="custName" type="text" placeholder="Full Name *" class="w-full px-3 py-2 border rounded-xl text-xs bg-white" />
         <div class="grid grid-cols-2 gap-2">
           <input id="custEmail" type="email" placeholder="Email Address *" class="w-full px-3 py-2 border rounded-xl text-xs bg-white" />
-          <input id="custPhone" type="tel" placeholder="WhatsApp Phone *" class="w-full px-3 py-2 border rounded-xl text-xs bg-white" />
+          <input id="custPhone" type="tel" placeholder="WhatsApp Phone (e.g. 0803...) *" class="w-full px-3 py-2 border rounded-xl text-xs bg-white" />
         </div>
-      <select id="custArea" class="w-full px-3 py-2 border rounded-xl text-xs bg-white font-semibold">
-  <option value="Ilupeju, Lagos|6.5542,3.3636|EXPRESS|1500">⚡ Ilupeju (1-Hour Express — ₦1,500)</option>
-  <option value="Anthony, Lagos|6.5648,3.3686|EXPRESS|1500">⚡ Anthony (1-Hour Express — ₦1,500)</option>
-  <option value="Maryland, Lagos|6.5762,3.3667|EXPRESS|1500">⚡ Maryland (1-Hour Express — ₦1,500)</option>
-  <option value="Palmgrove, Lagos|6.5396,3.3665|EXPRESS|1500">⚡ Palmgrove (1-Hour Express — ₦1,500)</option>
-  <option value="Ikeja GRA, Lagos|6.5875,3.3563|EXPRESS|1500">⚡ Ikeja GRA (1-Hour Express — ₦1,500)</option>
-  <option value="Yaba / Surulere, Lagos|6.5095,3.3711|STANDARD|2500">Yaba / Surulere (Same-Day Lagos — ₦2,500)</option>
-  <option value="Ikeja / Gbagada / Ogba, Lagos|6.6018,3.3515|STANDARD|2500">Ikeja / Gbagada / Ogba (Same-Day Lagos — ₦2,500)</option>
-  <option value="Festac / Apapa / Alimosho, Lagos|6.4664,3.2835|STANDARD|3000">Festac / Apapa / Alimosho (Same-Day Lagos — ₦3,000)</option>
-  <option value="Victoria Island, Lagos|6.4281,3.4219|STANDARD|3500">Victoria Island (Same-Day Lagos — ₦3,500)</option>
-  <option value="Ikoyi, Lagos|6.4549,3.4346|STANDARD|3500">Ikoyi (Same-Day Lagos — ₦3,500)</option>
-  <option value="Lekki Phase 1 / Ajah, Lagos|6.4478,3.4723|STANDARD|3500">Lekki Phase 1 / Ajah (Same-Day Lagos — ₦3,500)</option>
-  <option value="Other Lagos Area|6.5244,3.3792|STANDARD|3000">Other Lagos Area (Same-Day Lagos — ₦3,000)</option>
-</select>
+        <select id="custArea" class="w-full px-3 py-2 border rounded-xl text-xs bg-white font-semibold">
+          <option value="Ilupeju, Lagos|6.5542,3.3636|EXPRESS|1500">⚡ Ilupeju (1-Hour Express — ₦1,500)</option>
+          <option value="Anthony, Lagos|6.5648,3.3686|EXPRESS|1500">⚡ Anthony (1-Hour Express — ₦1,500)</option>
+          <option value="Maryland, Lagos|6.5762,3.3667|EXPRESS|1500">⚡ Maryland (1-Hour Express — ₦1,500)</option>
+          <option value="Palmgrove, Lagos|6.5396,3.3665|EXPRESS|1500">⚡ Palmgrove (1-Hour Express — ₦1,500)</option>
+          <option value="Ikeja GRA, Lagos|6.5875,3.3563|EXPRESS|1500">⚡ Ikeja GRA (1-Hour Express — ₦1,500)</option>
+          <option value="Yaba / Surulere, Lagos|6.5095,3.3711|STANDARD|2500">Yaba / Surulere (Same-Day Lagos — ₦2,500)</option>
+          <option value="Ikeja / Gbagada / Ogba, Lagos|6.6018,3.3515|STANDARD|2500">Ikeja / Gbagada / Ogba (Same-Day Lagos — ₦2,500)</option>
+          <option value="Festac / Apapa / Alimosho, Lagos|6.4664,3.2835|STANDARD|3000">Festac / Apapa / Alimosho (Same-Day Lagos — ₦3,000)</option>
+          <option value="Victoria Island, Lagos|6.4281,3.4219|STANDARD|3500">Victoria Island (Same-Day Lagos — ₦3,500)</option>
+          <option value="Ikoyi, Lagos|6.4549,3.4346|STANDARD|3500">Ikoyi (Same-Day Lagos — ₦3,500)</option>
+          <option value="Lekki Phase 1 / Ajah, Lagos|6.4478,3.4723|STANDARD|3500">Lekki Phase 1 / Ajah (Same-Day Lagos — ₦3,500)</option>
+          <option value="Other Lagos Area|6.5244,3.3792|STANDARD|3000">Other Lagos Area (Same-Day Lagos — ₦3,000)</option>
+        </select>
         <input id="custAddress" type="text" placeholder="Street Address, Estate & Closest Landmark *" class="w-full px-3 py-2 border rounded-xl text-xs bg-white" />
 
         <!-- Payment Gateway Selector -->
@@ -376,20 +440,25 @@
           <input id="transferSenderName" type="text" placeholder="Sender Account Name / Session ID *" class="w-full px-3 py-2 border rounded-lg text-xs bg-white" />
         </div>
 
+        <label class="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer">
+          <input id="agreePolicyChk" type="checkbox" checked class="mt-0.5 rounded text-emerald-600" />
+          <span>I agree to the <button type="button" onclick="window.openPolicyModal('returns')" class="text-emerald-700 font-bold underline">Return Policy</button> (Fruits, veggies &amp; dairy are non-returnable; sealed items eligible within 24h only if expired/damaged with photo proof).</span>
+        </label>
+
         <button id="placeOrderBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition">
-          Place Order & Track Live
+          Place Order &amp; Send WhatsApp Receipt
         </button>
       </div>
     </div>
   </div>
 
-  <!-- CUSTOMER & ADMIN AUTH MODAL (LOGIN / SIGN UP) -->
+  <!-- CUSTOMER & ADMIN AUTH MODAL (WITH MOBILE OTP VERIFICATION FOR SIGN UP) -->
   <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center">
         <div>
           <h3 id="authModalTitle" class="font-extrabold text-lg text-slate-900">Welcome to Zenova Fresh</h3>
-          <p class="text-xs text-slate-500">Customer & Admin Account Portal</p>
+          <p class="text-xs text-slate-500">Customer &amp; Admin Account Portal</p>
         </div>
         <button id="closeAuthBtn" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
@@ -402,6 +471,26 @@
 
       <div class="space-y-3">
         <input id="signupName" type="text" placeholder="Your Full Name *" class="hidden w-full px-3 py-2.5 border rounded-xl text-sm" />
+
+        <!-- Mobile Number + OTP Verification Block (Shown on Sign Up) -->
+        <div id="signupPhoneBlock" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <label class="block text-[11px] font-bold text-slate-700 uppercase">Mobile Number OTP Verification *</label>
+          <div class="flex gap-1.5">
+            <input id="signupPhone" type="tel" placeholder="+234 803 123 4567" class="flex-1 px-3 py-2 border rounded-xl text-xs bg-white" />
+            <button type="button" id="sendOtpBtn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap">
+              Send OTP
+            </button>
+          </div>
+          <div id="otpVerifyRow" class="hidden flex gap-1.5 pt-1">
+            <input id="signupOtpCode" type="text" maxlength="6" placeholder="Enter 6-digit OTP" class="flex-1 px-3 py-2 border rounded-xl text-xs font-mono bg-white" />
+            <button type="button" id="verifyOtpBtn" class="px-3 py-2 rounded-xl bg-[#0B192C] text-amber-400 text-xs font-bold whitespace-nowrap">
+              Verify OTP
+            </button>
+          </div>
+          <p id="otpStatusText" class="text-[11px] text-slate-500">We will send a 6-digit SMS code to confirm your mobile number.</p>
+          <div id="recaptcha-container"></div>
+        </div>
+
         <input id="loginEmail" type="email" placeholder="Email Address *" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
         <input id="loginPassword" type="password" placeholder="Password (min. 6 characters) *" class="w-full px-3 py-2.5 border rounded-xl text-sm" />
         <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-semibold"></p>
@@ -455,6 +544,12 @@
 
         <p id="trackEtaText" class="text-xs font-semibold text-slate-700"></p>
 
+        <!-- Instant WhatsApp Receipt Button -->
+        <a id="trackWhatsAppReceiptBtn" href="#" target="_blank" rel="noopener"
+          class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-xs transition">
+          <span>📲 Open / Send Order Confirmation on WhatsApp</span>
+        </a>
+
         <!-- Small Live Map -->
         <div id="liveDeliveryMap"></div>
         <p class="text-[11px] text-slate-500 flex justify-between">
@@ -466,6 +561,51 @@
       <p id="trackerEmptyMsg" class="text-center text-xs text-slate-500 py-4">
         Place an order or enter your <span class="font-mono font-bold">ZF-...</span> Order ID above to view live rider status on the map.
       </p>
+    </div>
+  </div>
+
+  <!-- BUILT-IN PRIVACY POLICY & RETURN/EXCHANGE POLICY MODAL -->
+  <div id="policyModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-700">KRISHNYANSH ZENOVA PEAKS LTD (RC-9810296)</span>
+          <h3 class="font-extrabold text-lg text-slate-900">Privacy Policy &amp; Return / Exchange Rules</h3>
+        </div>
+        <button type="button" onclick="document.getElementById('policyModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-2xl font-bold">&times;</button>
+      </div>
+
+      <!-- Return & Exchange Policy -->
+      <div id="policyReturnsBlock" class="space-y-3 bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+        <h4 class="font-extrabold text-base text-slate-900">🛡️ Return, Exchange &amp; Refund Policy</h4>
+        <ul class="list-disc pl-5 text-xs text-slate-800 space-y-1.5 leading-relaxed">
+          <li><strong>No Return / No Exchange Policy:</strong> Maximum products sold on Zenova Fresh are strictly <strong>not eligible for return or exchange</strong> once delivered.</li>
+          <li><strong>Fruits, Vegetables &amp; Dairy Excluded:</strong> Fresh fruits, vegetables, eggs, milk, paneer, curd, bread, and all chilled/perishable items are <strong>strictly non-returnable and non-exchangeable</strong> under any circumstance.</li>
+          <li><strong>Only Expired or Damaged Eligible Products:</strong> Sealed, non-perishable packaged items may only be returned or exchanged if delivered <strong>past their expiry date</strong> or <strong>physically damaged upon arrival</strong>.</li>
+          <li><strong>Strict 24-Hour (1-Day) Window + Photo Proof:</strong> Customers must report eligible expired or damaged items <strong>within 1 day (24 hours) of delivery</strong> and provide <strong>clear picture/video proof</strong> showing the expiry date or damage alongside the Order ID via WhatsApp (<strong>+234 906 786 2223</strong>).</li>
+          <li><strong>Refunds (If Eligible):</strong> Once verified and approved by our quality team, eligible items will be exchanged or refunded to your original payment method within 3–5 business days.</li>
+        </ul>
+      </div>
+
+      <!-- Privacy Policy -->
+      <div id="policyPrivacyBlock" class="space-y-3 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+        <h4 class="font-extrabold text-base text-slate-900">🔒 Privacy Policy (NDPA &amp; Google Play Compliant)</h4>
+        <p class="text-xs text-slate-700 leading-relaxed">
+          <strong>KRISHNYANSH ZENOVA PEAKS LTD (RC-9810296)</strong> collects only the information needed to fulfill your grocery orders and verify your account: your name, email address, verified mobile/WhatsApp number, Lagos delivery address, and order history.
+        </p>
+        <ul class="list-disc pl-5 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+          <li><strong>Payments:</strong> Online card and bank transactions are encrypted and processed securely by <strong>Paystack</strong> and <strong>Flutterwave</strong>. We never store your card details.</li>
+          <li><strong>No Data Selling:</strong> We never sell or rent your personal data to third parties.</li>
+          <li><strong>Account &amp; Data Deletion:</strong> Request access or deletion of your account data anytime at <strong>info@krishnyanshzenovapeaks.com</strong> or WhatsApp <strong>+234 906 786 2223</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+        <a href="/privacy.html" target="_blank" class="text-xs font-bold text-emerald-700 underline">Open Full Standalone Policy Page →</a>
+        <button type="button" onclick="document.getElementById('policyModal').classList.add('hidden')" class="px-5 py-2.5 rounded-xl bg-[#0B192C] text-amber-400 text-xs font-extrabold">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 
@@ -484,22 +624,35 @@
         <p>Web: www.krishnyanshzenovapeaks.com</p>
       </div>
       <div>
-        <h4 class="font-bold text-white mb-2">Accepted Payments</h4>
+        <h4 class="font-bold text-white mb-2">Accepted Payments &amp; Policies</h4>
         <p>Paystack • Flutterwave • Direct Bank Transfer • Pay on Delivery</p>
         <p class="mt-2 text-slate-400">&copy; 2026 KRISHNYANSH ZENOVA PEAKS LTD. All rights reserved.</p>
-   <div class="mt-2 flex flex-wrap gap-3 text-xs">
-          <a href="/privacy.html" class="text-emerald-400 hover:text-emerald-300 underline">Privacy Policy</a>
+        <div class="mt-2.5 flex flex-wrap items-center gap-3 text-xs">
+          <button type="button" onclick="window.openPolicyModal('privacy')" class="text-emerald-400 hover:text-emerald-300 font-bold underline">Privacy Policy</button>
           <span class="text-slate-600">&bull;</span>
-          <a href="/privacy.html#returns" class="text-emerald-400 hover:text-emerald-300 underline">Return, Exchange &amp; Refund Policy</a>
+          <button type="button" onclick="window.openPolicyModal('returns')" class="text-amber-400 hover:text-amber-300 font-bold underline">Return, Exchange &amp; Refund Policy</button>
+          <span class="text-slate-600">&bull;</span>
+          <a href="/privacy.html" class="text-slate-400 hover:text-white underline">Full Legal Page</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- FIREBASE, LIVE MAP, CHAT & PAYMENT ENGINE -->
+  <!-- FIREBASE, LIVE MAP, CHAT, OTP & PAYMENT ENGINE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged,
+      signOut,
+      RecaptchaVerifier,
+      signInWithPhoneNumber,
+      PhoneAuthProvider,
+      linkWithCredential
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     // =========================================================================
@@ -520,11 +673,12 @@
       "krishnyanshzenovapeaksltd@gmail.com"
     ];
 
+    const STORE_WHATSAPP_NUMBER = "2349067862223";
     const PAYSTACK_PUBLIC_KEY = "pk_live_120e69fcd5a7894b6563a5d02ff6d25124bce197";
     const FLUTTERWAVE_PUBLIC_KEY = "FLWPUBK-0666bafa3b0455d5f5060549fe805be5-X";
 
     const BANK_DETAILS = {
-      bankName: "providus bank (Use Pay on Delivery / Instant Checkout)",
+      bankName: "Providus Bank",
       accountName: "KRISHNYANSH ZENOVA PEAKS LTD",
       accountNumber: "1311691789"
     };
@@ -610,9 +764,130 @@
     let deliveryMap = null;
     let mapLayerGroup = null;
 
+    // Mobile OTP State
+    let recaptchaVerifier = null;
+    let otpConfirmationResult = null;
+    let verifiedPhoneCredential = null;
+    let verifiedPhoneNumber = "";
+
     const formatNGN = (amount) => Number(amount || 0) > 0
       ? "₦" + Number(amount).toLocaleString("en-NG")
       : "Quote / Confirm";
+
+    // Policy Modal Helper
+    window.openPolicyModal = (focusSection = "returns") => {
+      const modal = document.getElementById("policyModal");
+      modal.classList.remove("hidden");
+      const target = focusSection === "privacy"
+        ? document.getElementById("policyPrivacyBlock")
+        : document.getElementById("policyReturnsBlock");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    // Format Nigerian Phone Number to E.164 (+234...)
+    function normalizeNigerianPhone(raw) {
+      let digits = raw.replace(/[^\d+]/g, "");
+      if (digits.startsWith("0") && digits.length === 11) {
+        digits = "+234" + digits.slice(1);
+      } else if (digits.startsWith("234") && !digits.startsWith("+")) {
+        digits = "+" + digits;
+      } else if (!digits.startsWith("+") && digits.length === 10) {
+        digits = "+234" + digits;
+      }
+      return digits;
+    }
+
+    // Build WhatsApp Auto-Confirmation Message & URL
+    function buildWhatsAppConfirmationUrl(orderData, targetRecipient = "store") {
+      const itemLines = (orderData.items || [])
+        .map(i => `• ${i.qty}x ${i.name} (${i.unit})`)
+        .join("\n");
+
+      const msg = [
+        `*ZENOVA FRESH — ORDER CONFIRMATION* ✅`,
+        `Order ID: *${orderData.orderRef}*`,
+        `Customer: *${orderData.customerName}* (${orderData.customerPhone})`,
+        `Delivery Zone: *${orderData.deliveryArea}*`,
+        `Address: ${orderData.deliveryAddress}`,
+        ``,
+        `*Items Ordered:*`,
+        itemLines,
+        ``,
+        `Total Amount: *${orderData.totalNGN > 0 ? "₦" + Number(orderData.totalNGN).toLocaleString("en-NG") : "To Confirm"}*`,
+        `Payment: *${orderData.paymentStatus}*`,
+        ``,
+        `_Note: Fruits, vegetables & dairy are non-returnable. Sealed items eligible within 24h only if expired/damaged with photo proof._`
+      ].join("\n");
+
+      if (targetRecipient === "customer" && orderData.customerPhone) {
+        const custDigits = normalizeNigerianPhone(orderData.customerPhone).replace("+", "");
+        return `https://wa.me/${custDigits}?text=${encodeURIComponent(msg)}`;
+      }
+      return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    }
+
+    // Item Returnability Checker Logic
+    function evaluateReturnability(category, productName = "") {
+      const lowerName = productName.toLowerCase();
+      const isPerishable =
+        category === "Fruits & Vegetables" ||
+        category === "Daily Dairy & Bakery" ||
+        lowerName.includes("paneer") ||
+        lowerName.includes("milk") ||
+        lowerName.includes("egg") ||
+        lowerName.includes("bread") ||
+        lowerName.includes("curd") ||
+        lowerName.includes("yogurt") ||
+        lowerName.includes("butter") ||
+        lowerName.includes("plantain") ||
+        lowerName.includes("tomato") ||
+        lowerName.includes("onion") ||
+        lowerName.includes("pepper") ||
+        lowerName.includes("apple") ||
+        lowerName.includes("watermelon") ||
+        lowerName.includes("pineapple") ||
+        lowerName.includes("spinach") ||
+        lowerName.includes("okra");
+
+      const box = document.getElementById("returnCheckResult");
+      const pill = document.getElementById("returnStatusPill");
+      const headline = document.getElementById("returnStatusHeadline");
+      const detail = document.getElementById("returnStatusDetail");
+
+      if (isPerishable) {
+        box.className = "p-4 rounded-2xl border bg-rose-50 border-rose-200 text-rose-950 space-y-1.5";
+        pill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white";
+        pill.textContent = "❌ STRICTLY NO RETURN / NO EXCHANGE";
+        headline.textContent = `${productName || category}: Not eligible for any return, exchange, or refund.`;
+        detail.textContent = "Fresh fruits, vegetables, dairy, paneer, eggs, and bakery products cannot be returned or exchanged once delivered due to food safety and freshness rules.";
+      } else {
+        box.className = "p-4 rounded-2xl border bg-amber-50 border-amber-300 text-amber-950 space-y-1.5";
+        pill.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-600 text-white";
+        pill.textContent = "⚠️ CONDITIONAL (24 HRS • EXPIRED OR DAMAGED ONLY)";
+        headline.textContent = `${productName || category}: No general returns — eligible ONLY if expired or damaged upon delivery.`;
+        detail.textContent = "Sealed packaged items may only be returned or exchanged within 1 day (24 hours) of delivery if expired or physically damaged. You MUST provide clear picture proof showing the expiry date or damage.";
+      }
+    }
+
+    function populateReturnProductDropdown() {
+      const sel = document.getElementById("returnCheckProduct");
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- Check by Category Above or Pick an Item --</option>` +
+        products.map(p => `<option value="${p.id}">${p.name} (${p.category})</option>`).join("");
+    }
+
+    document.getElementById("returnCheckCategory").addEventListener("change", (e) => {
+      document.getElementById("returnCheckProduct").value = "";
+      evaluateReturnability(e.target.value, "");
+    });
+
+    document.getElementById("returnCheckProduct").addEventListener("change", (e) => {
+      const prod = products.find(p => p.id === e.target.value);
+      if (prod) {
+        document.getElementById("returnCheckCategory").value = prod.category;
+        evaluateReturnability(prod.category, prod.name);
+      }
+    });
 
     // Real-time Products Sync
     onSnapshot(collection(db, "products"), (snapshot) => {
@@ -621,10 +896,12 @@
         : snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       renderProducts();
       renderAdminProducts();
+      populateReturnProductDropdown();
     }, () => {
       products = [...STARTER_CATALOG];
       renderProducts();
       renderAdminProducts();
+      populateReturnProductDropdown();
     });
 
     // Real-time Orders Sync
@@ -655,9 +932,9 @@
           <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/90 p-4 flex flex-col justify-between shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition">
             <div>
               <div class="flex items-center justify-between mb-2">
-               ${String(p.emoji || "").startsWith("http")
-  ? `<img src="${p.emoji}" alt="${p.name}" class="w-16 h-16 object-cover rounded-xl border border-slate-100 shadow-sm" />`
-  : `<span class="text-2xl">${p.emoji || "🛒"}</span>`}
+                ${String(p.emoji || "").startsWith("http")
+                  ? `<img src="${p.emoji}" alt="${p.name}" onerror="this.outerHTML='<span class=\\'text-2xl\\'>🛒</span>'" class="w-16 h-16 object-cover rounded-xl border border-slate-100 shadow-sm" />`
+                  : `<span class="text-2xl">${p.emoji || "🛒"}</span>`}
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${canOrder ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
                   ${canOrder ? '⚡ 1-Hr Ready' : 'Out of Stock'}
                 </span>
@@ -706,15 +983,18 @@
       document.getElementById("cartCount").textContent = count;
       renderCartModal();
     }
-function renderCartModal() {
+
+    function renderCartModal() {
       const list = document.getElementById("cartItemsList");
       const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
       const areaVal = document.getElementById("custArea")?.value || "";
       const deliveryFee = cart.length > 0 ? Number(areaVal.split("|")[3] || 1500) : 0;
       const grandTotal = subtotal + deliveryFee;
+
       document.getElementById("cartTotalDisplay").textContent = cart.length > 0
-        ? `₦${formatNGN(grandTotal)} (incl. ₦${formatNGN(deliveryFee)} delivery)`
+        ? `₦${grandTotal.toLocaleString("en-NG")} (incl. ₦${deliveryFee.toLocaleString("en-NG")} delivery)`
         : "₦0";
+
       if (cart.length === 0) {
         list.innerHTML = `<p class="text-center text-slate-400 text-sm py-12">Your basket is empty. Add fresh essentials for 1-hour express delivery.</p>`;
         return;
@@ -735,7 +1015,7 @@ function renderCartModal() {
       `).join("");
     }
 
-    // Delivery Zone Selector ETA Feedback
+    // Delivery Zone Selector ETA & Fee Feedback
     document.getElementById("custArea").addEventListener("change", (e) => {
       const tier = e.target.value.split("|")[2];
       const banner = document.getElementById("cartEtaBanner");
@@ -746,39 +1026,44 @@ function renderCartModal() {
         banner.textContent = "🚚 Same-Day Lagos Delivery Zone";
         banner.className = "text-[11px] text-amber-300 font-semibold";
       }
+      renderCartModal();
     });
 
-    // Checkout & Order Submission
+    // Checkout & Order Submission (With Auto WhatsApp Confirmation)
     document.getElementById("paymentMethod").addEventListener("change", (e) => {
       document.getElementById("bankTransferBox").classList.toggle("hidden", e.target.value !== "bank_transfer");
     });
 
     document.getElementById("placeOrderBtn").addEventListener("click", async () => {
       if (cart.length === 0) return alert("Your cart is empty.");
+      if (!document.getElementById("agreePolicyChk").checked) {
+        return alert("Please confirm the Return & Privacy Policy checkbox before placing your order.");
+      }
+
       const name = document.getElementById("custName").value.trim();
       const email = document.getElementById("custEmail").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const address = document.getElementById("custAddress").value.trim();
       const areaRaw = document.getElementById("custArea").value;
       const [areaName, coordsStr, deliveryTier, deliveryFeeRaw] = areaRaw.split("|");
-        const deliveryFee = Number(deliveryFeeRaw || 1500);
-        const [destLat, destLng] = coordsStr.split(",").map(Number);
-        const method = document.getElementById("paymentMethod").value;
+      const deliveryFee = Number(deliveryFeeRaw || 1500);
+      const [destLat, destLng] = coordsStr.split(",").map(Number);
+      const method = document.getElementById("paymentMethod").value;
 
-        if (!name || !email || !phone || !address) {
-          return alert("Please fill in your name, email, WhatsApp phone, and Lagos delivery address.");
-        }
+      if (!name || !email || !phone || !address) {
+        return alert("Please fill in your name, email, WhatsApp phone, and Lagos delivery address.");
+      }
 
-        const itemsSubtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
-        const totalAmount = itemsSubtotal + deliveryFee;
-        const txRef = "ZF-" + Date.now();
+      const itemsSubtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      const totalAmount = itemsSubtotal + deliveryFee;
+      const txRef = "ZF-" + Date.now();
 
       if ((method === "paystack" || method === "flutterwave") && totalAmount <= 0) {
         return alert("Some items in your basket are awaiting price confirmation. Please choose 'Pay on Delivery' or 'Direct Bank Transfer' to submit your order.");
       }
 
       const saveOrderToFirestore = async (paymentStatus, reference, extraInfo = "") => {
-        await addDoc(collection(db, "orders"), {
+        const orderPayload = {
           orderRef: txRef,
           customerUid: currentUser ? currentUser.uid : null,
           customerName: name,
@@ -789,7 +1074,7 @@ function renderCartModal() {
           deliveryAddress: `${address} (${areaName})`,
           destLat,
           destLng,
-          items: cart,
+          items: [...cart],
           totalNGN: totalAmount,
           paymentMethod: method,
           paymentReference: reference,
@@ -797,16 +1082,23 @@ function renderCartModal() {
           paymentStatus,
           trackingStage: "RECEIVED",
           createdAt: serverTimestamp()
-        });
+        };
+
+        await addDoc(collection(db, "orders"), orderPayload);
 
         localOrderRefs = [txRef, ...localOrderRefs.filter(r => r !== txRef)].slice(0, 10);
         localStorage.setItem("zenova_my_orders", JSON.stringify(localOrderRefs));
+
+        const waUrl = buildWhatsAppConfirmationUrl(orderPayload, "store");
 
         cart = [];
         saveCart();
         renderProducts();
         document.getElementById("cartModal").classList.add("hidden");
         openOrderTracker(txRef);
+
+        // Automatically open WhatsApp order confirmation receipt
+        window.open(waUrl, "_blank", "noopener");
       };
 
       if (method === "paystack") {
@@ -844,7 +1136,7 @@ function renderCartModal() {
       }
     });
 
-    // Live Order Tracker & Interactive Lagos Map (Anchored at Ilupeju / Anthony Hub)
+    // Live Order Tracker & Interactive Lagos Map
     function openOrderTracker(orderRef = null) {
       document.getElementById("trackerModal").classList.remove("hidden");
       renderRecentOrderPills();
@@ -895,6 +1187,7 @@ function renderCartModal() {
       empty.classList.add("hidden");
       card.classList.remove("hidden");
       document.getElementById("trackRefDisplay").textContent = order.orderRef;
+      document.getElementById("trackWhatsAppReceiptBtn").href = buildWhatsAppConfirmationUrl(order, "store");
 
       const isExpress = (order.deliveryTier || "EXPRESS") === "EXPRESS";
       const stage = order.trackingStage || "RECEIVED";
@@ -943,7 +1236,6 @@ function renderCartModal() {
           : "p-2 rounded-lg bg-slate-200 text-slate-500 transition";
       }
 
-      // Ilupeju / Anthony Express Dispatch Hub Coordinates
       const hubLat = 6.5569, hubLng = 3.3622;
       const destLat = Number(order.destLat) || 6.5762;
       const destLng = Number(order.destLng) || 3.3667;
@@ -976,12 +1268,8 @@ function renderCartModal() {
     const chatBox = document.getElementById("supportChatBox");
     const chatMessages = document.getElementById("chatMessages");
 
-    document.getElementById("chatToggleBtn").addEventListener("click", () => {
-      chatBox.classList.toggle("hidden");
-    });
-    document.getElementById("closeChatBtn").addEventListener("click", () => {
-      chatBox.classList.add("hidden");
-    });
+    document.getElementById("chatToggleBtn").addEventListener("click", () => chatBox.classList.toggle("hidden"));
+    document.getElementById("closeChatBtn").addEventListener("click", () => chatBox.classList.add("hidden"));
 
     function appendChatBubble(text, sender = "bot") {
       const div = document.createElement("div");
@@ -998,16 +1286,16 @@ function renderCartModal() {
 
     function getSupportReply(msg) {
       const q = msg.toLowerCase();
+      if (q.includes("return") || q.includes("exchange") || q.includes("refund") || q.includes("expired") || q.includes("damage")) {
+        return "🛡️ <strong>Return Policy:</strong> Fruits, vegetables &amp; dairy are strictly non-returnable. Sealed packaged goods are only eligible <strong>within 24 hours</strong> if delivered <strong>expired or damaged</strong>, with <strong>clear picture proof</strong> sent to WhatsApp (+234 906 786 2223).";
+      }
       if (q.includes("1-hour") || q.includes("zone") || q.includes("ilupeju") || q.includes("anthony") || q.includes("maryland") || q.includes("palmgrove") || q.includes("gra") || q.includes("deliver")) {
         return "⚡ We guarantee <strong>1-Hour Express Delivery</strong> within <strong>Ilupeju, Anthony, Maryland, Palmgrove, and Ikeja GRA</strong>! All other Lagos areas enjoy fast same-day delivery.";
       }
       if (q.includes("track") || q.includes("order") || q.includes("rider")) {
         return "📍 Click <strong>Track Order</strong> at the top of the page and enter your <span class='font-mono font-bold'>ZF-...</span> Order ID to watch your rider live on the map!";
       }
-      if (q.includes("pay") || q.includes("transfer") || q.includes("price")) {
-        return "💳 You can checkout using <strong>Pay on Delivery</strong>, <strong>Paystack</strong>, <strong>Flutterwave</strong>, or <strong>Direct Bank Transfer</strong>. Need a custom item? Tap WhatsApp below!";
-      }
-      return "Thanks for reaching out! Our Lagos dispatch desk is active now. For instant human assistance or custom grocery requests, tap <strong>Chat Directly on WhatsApp</strong> below or call <strong>+234 906 786 2223</strong>.";
+      return "Thanks for reaching out! Our Lagos dispatch desk is active now. For instant assistance or to submit photo proof for an expired/damaged item, tap <strong>Chat Directly on WhatsApp</strong> below or call <strong>+234 906 786 2223</strong>.";
     }
 
     document.querySelectorAll(".chat-quick-btn").forEach(btn => {
@@ -1048,7 +1336,7 @@ function renderCartModal() {
       const id = "custom-" + Date.now();
       await setDoc(doc(db, "products", id), { id, name, category, unit, price, inStock: true, emoji });
       e.target.reset();
-     document.getElementById("newProdEmoji").value = "";
+      document.getElementById("newProdEmoji").value = "";
       alert("Product added live to storefront!");
     });
 
@@ -1056,7 +1344,7 @@ function renderCartModal() {
       const tbody = document.getElementById("adminProductRows");
       tbody.innerHTML = products.map(p => `
         <tr>
-        <td class="p-3 font-bold text-slate-900 flex items-center gap-2">${(p.emoji && p.emoji.startsWith('http')) ? `<img src="${p.emoji}" alt="${p.name}" class="w-8 h-8 object-cover rounded-lg inline-block" />` : (p.emoji || "🛒")} <span>${p.name}</span></td>
+          <td class="p-3 font-bold text-slate-900 flex items-center gap-2">${(p.emoji && p.emoji.startsWith('http')) ? `<img src="${p.emoji}" alt="${p.name}" class="w-8 h-8 object-cover rounded-lg inline-block" />` : (p.emoji || "🛒")} <span>${p.name}</span></td>
           <td class="p-3 text-slate-600">${p.category}</td>
           <td class="p-3 text-slate-600">${p.unit}</td>
           <td class="p-3">
@@ -1093,10 +1381,18 @@ function renderCartModal() {
 
     function renderAdminOrders(orders) {
       const tbody = document.getElementById("adminOrderRows");
-      tbody.innerHTML = orders.map(o => `
+      tbody.innerHTML = orders.map(o => {
+        const custWaLink = buildWhatsAppConfirmationUrl(o, "customer");
+        return `
         <tr>
           <td class="p-3 font-mono font-bold">${o.orderRef}</td>
-          <td class="p-3"><strong>${o.customerName}</strong> (${o.customerPhone})<br/><span class="text-slate-500">${o.deliveryAddress}</span></td>
+          <td class="p-3">
+            <strong>${o.customerName}</strong> (${o.customerPhone})<br/>
+            <span class="text-slate-500">${o.deliveryAddress}</span><br/>
+            <a href="${custWaLink}" target="_blank" rel="noopener" class="inline-block mt-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] hover:bg-emerald-200">
+              📲 Send WhatsApp Receipt
+            </a>
+          </td>
           <td class="p-3">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</td>
           <td class="p-3 font-extrabold text-emerald-700">${o.totalNGN > 0 ? formatNGN(o.totalNGN) : 'Confirm Price'}</td>
           <td class="p-3 uppercase text-[11px]">${o.paymentMethod}<br/><span class="text-slate-500">${o.paymentStatus || o.status || ''}</span></td>
@@ -1109,7 +1405,7 @@ function renderCartModal() {
             </select>
           </td>
         </tr>
-      `).join("");
+      `}).join("");
     }
 
     window.updateOrderStage = async (docId, stage) => {
@@ -1117,20 +1413,84 @@ function renderCartModal() {
       await updateDoc(doc(db, "orders", docId), { trackingStage: stage });
     };
 
-    // Auth Modal Tabs & Login / Signup / Signout
+    // Auth Modal Tabs + Mobile OTP Verification for Sign Up
+    function resetOtpState() {
+      otpConfirmationResult = null;
+      verifiedPhoneCredential = null;
+      verifiedPhoneNumber = "";
+      document.getElementById("otpVerifyRow").classList.add("hidden");
+      document.getElementById("signupOtpCode").value = "";
+      const statusEl = document.getElementById("otpStatusText");
+      statusEl.textContent = "We will send a 6-digit SMS code to confirm your mobile number.";
+      statusEl.className = "text-[11px] text-slate-500";
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       const isSignUp = mode === "signup";
       document.getElementById("signupName").classList.toggle("hidden", !isSignUp);
-      document.getElementById("authSubmitBtn").textContent = isSignUp ? "Create Account" : "Sign In";
+      document.getElementById("signupPhoneBlock").classList.toggle("hidden", !isSignUp);
+      document.getElementById("authSubmitBtn").textContent = isSignUp ? "Create Verified Account" : "Sign In";
       document.getElementById("tabSignIn").className = !isSignUp ? "py-2 rounded-lg bg-white text-slate-900 shadow-xs" : "py-2 rounded-lg text-slate-500";
       document.getElementById("tabSignUp").className = isSignUp ? "py-2 rounded-lg bg-white text-slate-900 shadow-xs" : "py-2 rounded-lg text-slate-500";
       document.getElementById("authErrorMsg").classList.add("hidden");
+      if (isSignUp) resetOtpState();
     }
 
     document.getElementById("tabSignIn").addEventListener("click", () => setAuthMode("signin"));
     document.getElementById("tabSignUp").addEventListener("click", () => setAuthMode("signup"));
 
+    // Send SMS OTP via Firebase Phone Auth
+    document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+      const rawPhone = document.getElementById("signupPhone").value.trim();
+      const statusEl = document.getElementById("otpStatusText");
+      if (!rawPhone) {
+        statusEl.textContent = "Please enter your mobile number first (e.g., 0803... or +234...).";
+        statusEl.className = "text-[11px] text-rose-600 font-semibold";
+        return;
+      }
+
+      const formattedPhone = normalizeNigerianPhone(rawPhone);
+      try {
+        statusEl.textContent = `Sending 6-digit OTP to ${formattedPhone}...`;
+        statusEl.className = "text-[11px] text-amber-700 font-semibold";
+
+        if (!recaptchaVerifier) {
+          recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "invisible" });
+        }
+
+        otpConfirmationResult = await signInWithPhoneNumber(auth, formattedPhone, recaptchaVerifier);
+        document.getElementById("otpVerifyRow").classList.remove("hidden");
+        statusEl.textContent = `OTP sent to ${formattedPhone}. Enter the 6-digit code above.`;
+        statusEl.className = "text-[11px] text-emerald-700 font-semibold";
+      } catch (err) {
+        statusEl.textContent = `OTP Error: ${err.message.replace("Firebase:", "").trim()} (Ensure Phone Auth is enabled in Firebase Console).`;
+        statusEl.className = "text-[11px] text-rose-600 font-semibold";
+      }
+    });
+
+    // Verify 6-Digit SMS OTP
+    document.getElementById("verifyOtpBtn").addEventListener("click", () => {
+      const code = document.getElementById("signupOtpCode").value.trim();
+      const statusEl = document.getElementById("otpStatusText");
+      if (!otpConfirmationResult) {
+        statusEl.textContent = "Click 'Send OTP' first.";
+        statusEl.className = "text-[11px] text-rose-600 font-semibold";
+        return;
+      }
+      if (code.length !== 6) {
+        statusEl.textContent = "Please enter the valid 6-digit OTP code.";
+        statusEl.className = "text-[11px] text-rose-600 font-semibold";
+        return;
+      }
+
+      verifiedPhoneCredential = PhoneAuthProvider.credential(otpConfirmationResult.verificationId, code);
+      verifiedPhoneNumber = normalizeNigerianPhone(document.getElementById("signupPhone").value.trim());
+      statusEl.textContent = `✅ Mobile number ${verifiedPhoneNumber} verified! Complete your email & password below.`;
+      statusEl.className = "text-[11px] text-emerald-700 font-extrabold";
+    });
+
+    // Submit Login or OTP-Verified Account Creation
     document.getElementById("authSubmitBtn").addEventListener("click", async () => {
       const email = document.getElementById("loginEmail").value.trim();
       const pass = document.getElementById("loginPassword").value;
@@ -1145,8 +1505,23 @@ function renderCartModal() {
 
       try {
         if (authMode === "signup") {
+          if (!fullName) {
+            errBox.textContent = "Please enter your full name.";
+            return errBox.classList.remove("hidden");
+          }
+          if (!verifiedPhoneCredential) {
+            errBox.textContent = "Please verify your mobile number via SMS OTP before creating your account.";
+            return errBox.classList.remove("hidden");
+          }
+
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
-          if (fullName) await updateProfile(cred.user, { displayName: fullName });
+          await updateProfile(cred.user, { displayName: fullName });
+          try {
+            await linkWithCredential(cred.user, verifiedPhoneCredential);
+          } catch (linkErr) {
+            console.warn("Phone credential link note:", linkErr.message);
+          }
+          document.getElementById("custPhone").value = verifiedPhoneNumber;
         } else {
           await signInWithEmailAndPassword(auth, email, pass);
         }
@@ -1159,16 +1534,17 @@ function renderCartModal() {
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
-      isAdmin = !!(user && ADMIN_EMAILS.includes(user.email.toLowerCase()));
+      isAdmin = !!(user && ADMIN_EMAILS.includes((user.email || "").toLowerCase()));
       const authBtn = document.getElementById("authBtn");
       const greeting = document.getElementById("userGreeting");
 
       if (user) {
         authBtn.textContent = "Sign Out";
-        greeting.textContent = `Hi, ${user.displayName || user.email.split("@")[0]}`;
+        greeting.textContent = `Hi, ${user.displayName || (user.email ? user.email.split("@")[0] : "Customer")}`;
         greeting.classList.remove("hidden");
-        if (!document.getElementById("custEmail").value) document.getElementById("custEmail").value = user.email;
-        if (!document.getElementById("custName").value && user.displayName) document.getElementById("custName").value = user.displayName;
+        if (user.email && !document.getElementById("custEmail").value) document.getElementById("custEmail").value = user.email;
+        if (user.displayName && !document.getElementById("custName").value) document.getElementById("custName").value = user.displayName;
+        if (user.phoneNumber && !document.getElementById("custPhone").value) document.getElementById("custPhone").value = user.phoneNumber;
       } else {
         authBtn.textContent = "Login / Sign Up";
         greeting.classList.add("hidden");
@@ -1192,7 +1568,7 @@ function renderCartModal() {
       });
     });
 
-  let userTypedSearch = false;
+    let userTypedSearch = false;
     const searchBoxEl = document.getElementById("searchInput");
     if (searchBoxEl) {
       searchBoxEl.addEventListener("pointerdown", () => { userTypedSearch = true; });
@@ -1214,7 +1590,8 @@ function renderCartModal() {
           renderProducts();
         }
       }, 400);
-    } 
+    }
+
     document.getElementById("cartBtn").addEventListener("click", () => document.getElementById("cartModal").classList.remove("hidden"));
     document.getElementById("closeCartBtn").addEventListener("click", () => document.getElementById("cartModal").classList.add("hidden"));
     document.getElementById("trackOrderNavBtn").addEventListener("click", () => openOrderTracker());
@@ -1244,150 +1621,149 @@ function renderCartModal() {
 
     saveCart();
   </script>
- <script>
-  (function () {
-    let imgTimer = null;
-    let photoUrls = [];
-    let photoIndex = 0;
 
-    const nameInput = document.getElementById("newProdName");
-    const imgInput = document.getElementById("newProdEmoji");
-    const previewImg = document.getElementById("newProdPreview");
-    const refreshBtn = document.getElementById("refreshImgBtn");
+  <!-- ADMIN AUTO PRODUCT IMAGE RESOLVER -->
+  <script>
+    (function () {
+      let imgTimer = null;
+      let photoUrls = [];
+      let photoIndex = 0;
 
-    // Instant, reliable grocery & produce photo bank (works offline/fast with zero API blocks)
-    const GROCERY_PHOTOS = {
-      tomato: [
-        "https://images.unsplash.com/photo-1546470427-e26264be0b11?auto=format&fit=crop&w=400&q=80",
-        "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400&q=80"
-      ],
-      onion: ["https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=400&q=80"],
-      potato: ["https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400&q=80"],
-      pepper: ["https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=400&q=80"],
-      carrot: ["https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=400&q=80"],
-      cucumber: ["https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?auto=format&fit=crop&w=400&q=80"],
-      cabbage: ["https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=400&q=80"],
-      spinach: ["https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=400&q=80"],
-      banana: ["https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80"],
-      plantain: ["https://images.unsplash.com/photo-1603833665858-e61d17a86224?auto=format&fit=crop&w=400&q=80"],
-      apple: ["https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80"],
-      orange: ["https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=400&q=80"],
-      mango: ["https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=400&q=80"],
-      pineapple: ["https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=400&q=80"],
-      watermelon: ["https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=400&q=80"],
-      avocado: ["https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=400&q=80"],
-      ginger: ["https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&q=80"],
-      garlic: ["https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?auto=format&fit=crop&w=400&q=80"],
-      rice: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
-      basmati: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
-      beans: ["https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=400&q=80"],
-      lentil: ["https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=400&q=80"],
-      dal: ["https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=400&q=80"],
-      flour: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
-      atta: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
-      bread: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
-      milk: ["https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80"],
-      egg: ["https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=400&q=80"],
-      butter: ["https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=400&q=80"],
-      cheese: ["https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=400&q=80"],
-      paneer: ["https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80"],
-      oil: ["https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80"],
-      ghee: ["https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80"],
-      spice: ["https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&q=80"],
-      masala: ["https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&q=80"],
-      turmeric: ["https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&q=80"],
-      tea: ["https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=400&q=80"],
-      coffee: ["https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=400&q=80"],
-      sugar: ["https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=400&q=80"],
-      salt: ["https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?auto=format&fit=crop&w=400&q=80"],
-      yam: ["https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=400&q=80"],
-      garri: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
-      chicken: ["https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=400&q=80"],
-      fish: ["https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=80"],
-      toy: ["https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=400&q=80"]
-    };
+      const nameInput = document.getElementById("newProdName");
+      const imgInput = document.getElementById("newProdEmoji");
+      const previewImg = document.getElementById("newProdPreview");
+      const refreshBtn = document.getElementById("refreshImgBtn");
 
-    function applyPhotoList(urls) {
-      if (!urls || urls.length === 0) return false;
-      photoUrls = urls;
-      photoIndex = 0;
-      imgInput.value = photoUrls[0];
-      previewImg.src = photoUrls[0];
-      return true;
-    }
+      const GROCERY_PHOTOS = {
+        tomato: [
+          "https://images.unsplash.com/photo-1546470427-e26264be0b11?auto=format&fit=crop&w=400&q=80",
+          "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=400&q=80"
+        ],
+        onion: ["https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=400&q=80"],
+        potato: ["https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400&q=80"],
+        pepper: ["https://images.unsplash.com/photo-1563565375-f3fdfdbefa83?auto=format&fit=crop&w=400&q=80"],
+        carrot: ["https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=400&q=80"],
+        cucumber: ["https://images.unsplash.com/photo-1449300079323-02e209d9d3a6?auto=format&fit=crop&w=400&q=80"],
+        cabbage: ["https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=400&q=80"],
+        spinach: ["https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=400&q=80"],
+        banana: ["https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80"],
+        plantain: ["https://images.unsplash.com/photo-1603833665858-e61d17a86224?auto=format&fit=crop&w=400&q=80"],
+        apple: ["https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80"],
+        orange: ["https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=400&q=80"],
+        mango: ["https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=400&q=80"],
+        pineapple: ["https://images.unsplash.com/photo-1550258987-190a2d41a8ba?auto=format&fit=crop&w=400&q=80"],
+        watermelon: ["https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=400&q=80"],
+        avocado: ["https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=400&q=80"],
+        ginger: ["https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=400&q=80"],
+        garlic: ["https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?auto=format&fit=crop&w=400&q=80"],
+        rice: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
+        basmati: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
+        beans: ["https://images.unsplash.com/photo-1551462147-ff29053bfc14?auto=format&fit=crop&w=400&q=80"],
+        lentil: ["https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=400&q=80"],
+        dal: ["https://images.unsplash.com/photo-1515543904379-3d757afe72e4?auto=format&fit=crop&w=400&q=80"],
+        flour: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
+        atta: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
+        bread: ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80"],
+        milk: ["https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80"],
+        egg: ["https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=400&q=80"],
+        butter: ["https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=400&q=80"],
+        cheese: ["https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=400&q=80"],
+        paneer: ["https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80"],
+        oil: ["https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=400&q=80"],
+        ghee: ["https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=400&q=80"],
+        spice: ["https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&q=80"],
+        masala: ["https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=400&q=80"],
+        turmeric: ["https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=400&q=80"],
+        tea: ["https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=400&q=80"],
+        coffee: ["https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=400&q=80"],
+        sugar: ["https://images.unsplash.com/photo-1581441363689-1f3c3c414635?auto=format&fit=crop&w=400&q=80"],
+        salt: ["https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?auto=format&fit=crop&w=400&q=80"],
+        yam: ["https://images.unsplash.com/photo-1596097635121-14b63b7a0c19?auto=format&fit=crop&w=400&q=80"],
+        garri: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=400&q=80"],
+        chicken: ["https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=400&q=80"],
+        fish: ["https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=400&q=80"],
+        toy: ["https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=400&q=80"]
+      };
 
-    async function fetchRealProductImage(productName) {
-      if (!productName || productName.trim().length < 2) return;
-      const lower = productName.toLowerCase();
-
-      // 1. Check instant grocery photo bank first (handles "fresh tomato", "red onions", "basmati rice 5kg", etc.)
-      for (const [keyword, urls] of Object.entries(GROCERY_PHOTOS)) {
-        if (lower.includes(keyword)) {
-          applyPhotoList(urls);
-          return;
-        }
+      function applyPhotoList(urls) {
+        if (!urls || urls.length === 0) return false;
+        photoUrls = urls;
+        photoIndex = 0;
+        imgInput.value = photoUrls[0];
+        previewImg.src = photoUrls[0];
+        return true;
       }
 
-      // 2. Clean filler words and query OpenFoodFacts + Wikipedia for any other product
-      const cleanQuery = lower
-        .replace(/\b(fresh|organic|raw|pure|natural|best|premium|whole|sliced|local)\b/g, "")
-        .replace(/\b\d+\s*(kg|g|ml|l|pcs?|pack|bag|tin|bottle|loaf|tub)\b/g, "")
-        .trim();
+      async function fetchRealProductImage(productName) {
+        if (!productName || productName.trim().length < 2) return;
+        const lower = productName.toLowerCase();
 
-      if (!cleanQuery) return;
+        for (const [keyword, urls] of Object.entries(GROCERY_PHOTOS)) {
+          if (lower.includes(keyword)) {
+            applyPhotoList(urls);
+            return;
+          }
+        }
 
-      try {
-        const offRes = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(cleanQuery)}&search_simple=1&action=process&json=1&page_size=6`);
-        const offData = await offRes.json();
-        const offUrls = (offData.products || [])
-          .map(p => p.image_front_small_url || p.image_url)
-          .filter(Boolean);
+        const cleanQuery = lower
+          .replace(/\b(fresh|organic|raw|pure|natural|best|premium|whole|sliced|local)\b/g, "")
+          .replace(/\b\d+\s*(kg|g|ml|l|pcs?|pack|bag|tin|bottle|loaf|tub)\b/g, "")
+          .trim();
 
-        if (applyPhotoList(offUrls)) return;
-      } catch (e) {}
+        if (!cleanQuery) return;
 
-      try {
-        const wikiEndpoint = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanQuery)}&gsrlimit=6&prop=pageimages&pithumbsize=400&format=json&origin=*`;
-        const wikiRes = await fetch(wikiEndpoint, {
-          headers: { "Api-User-Agent": "ZenovaFreshAdmin/1.0" }
-        });
-        const wikiData = await wikiRes.json();
-        if (wikiData.query && wikiData.query.pages) {
-          const wikiUrls = Object.values(wikiData.query.pages)
-            .map(p => p.thumbnail && p.thumbnail.source)
+        try {
+          const offRes = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(cleanQuery)}&search_simple=1&action=process&json=1&page_size=6`);
+          const offData = await offRes.json();
+          const offUrls = (offData.products || [])
+            .map(p => p.image_front_small_url || p.image_url)
             .filter(Boolean);
-          applyPhotoList(wikiUrls);
+
+          if (applyPhotoList(offUrls)) return;
+        } catch (e) {}
+
+        try {
+          const wikiEndpoint = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleanQuery)}&gsrlimit=6&prop=pageimages&pithumbsize=400&format=json&origin=*`;
+          const wikiRes = await fetch(wikiEndpoint, {
+            headers: { "Api-User-Agent": "ZenovaFreshAdmin/1.0" }
+          });
+          const wikiData = await wikiRes.json();
+          if (wikiData.query && wikiData.query.pages) {
+            const wikiUrls = Object.values(wikiData.query.pages)
+              .map(p => p.thumbnail && p.thumbnail.source)
+              .filter(Boolean);
+            applyPhotoList(wikiUrls);
+          }
+        } catch (err) {
+          console.error("Auto image fetch error:", err);
         }
-      } catch (err) {
-        console.error("Auto image fetch error:", err);
       }
-    }
 
-    if (nameInput) {
-      nameInput.addEventListener("input", () => {
-        clearTimeout(imgTimer);
-        imgTimer = setTimeout(() => fetchRealProductImage(nameInput.value), 300);
-      });
-    }
+      if (nameInput) {
+        nameInput.addEventListener("input", () => {
+          clearTimeout(imgTimer);
+          imgTimer = setTimeout(() => fetchRealProductImage(nameInput.value), 300);
+        });
+      }
 
-    if (refreshBtn) {
-      refreshBtn.addEventListener("click", () => {
-        if (photoUrls.length > 1) {
-          photoIndex = (photoIndex + 1) % photoUrls.length;
-          imgInput.value = photoUrls[photoIndex];
-          previewImg.src = photoUrls[photoIndex];
-        } else if (nameInput && nameInput.value) {
-          fetchRealProductImage(nameInput.value);
-        }
-      });
-    }
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", () => {
+          if (photoUrls.length > 1) {
+            photoIndex = (photoIndex + 1) % photoUrls.length;
+            imgInput.value = photoUrls[photoIndex];
+            previewImg.src = photoUrls[photoIndex];
+          } else if (nameInput && nameInput.value) {
+            fetchRealProductImage(nameInput.value);
+          }
+        });
+      }
 
-    if (imgInput) {
-      imgInput.addEventListener("input", () => {
-        if (imgInput.value.startsWith("http")) previewImg.src = imgInput.value;
-      });
-    }
-  })();
-</script>
+      if (imgInput) {
+        imgInput.addEventListener("input", () => {
+          if (imgInput.value.startsWith("http")) previewImg.src = imgInput.value;
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
