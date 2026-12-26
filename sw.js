@@ -1,8 +1,10 @@
-const CACHE_NAME = "zenova-fresh-v1";
+const CACHE_NAME = "zenova-fresh-v2";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
-  "/logo.jpg",
+  "/privacy.html",
+  "/logo.png",
+  "/logo-512.png",
   "/manifest.json"
 ];
 
@@ -23,14 +25,24 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+  // Only handle our own files. Firebase, payment and map requests go straight to the network.
+  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(request)
       .then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (response.ok) {
+          const clone = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, clone)));
+        }
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === "navigate") return caches.match("/");
+        return Response.error();
+      })
   );
 });
