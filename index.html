@@ -34,6 +34,21 @@
       50% { transform: translateY(-4px); }
     }
     .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    #chatToggleBtn, #supportChatBox { display: none !important; }
+    body:has(#cartModal:not(.hidden),#authModal:not(.hidden),#accountModal:not(.hidden),#trackerModal:not(.hidden),#policyModal:not(.hidden)) #zCareWrap { display: none !important; }
+    #productGrid h3 { text-transform: capitalize; }
+    #cartModal > div { height: 100dvh; overflow-y: auto; }
+    #cartItemsList { flex: 0 0 auto; }
+    @media (max-width: 767px) {
+      input, select, textarea, #zCareInp { font-size: 16px !important; } /* stops iPhone auto-zoom */
+      #zDockBtn, #zDock { display: none !important; }
+      #headerActions { width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+      #headerActions > * { flex: 0 0 auto; }
+      #cartBtn { order: -1; }
+      header p { display: none; }
+      header.compact #headerActions button:not(#cartBtn) { display: none; }
+    }
   </style>
   <!-- PWA Manifest & Mobile App Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
@@ -64,7 +79,7 @@
   <header class="sticky top-0 z-40 bg-[#0B192C]/95 backdrop-blur-md text-white shadow-lg border-b border-amber-500/30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img src="./logo.png" alt="Zenova Fresh Logo" class="w-10 h-10 rounded-xl object-cover shadow-sm bg-white ring-2 ring-amber-400/50" />
+        <img src="./logo.png" alt="Zenova Fresh Logo" class="w-14 h-14 rounded-xl object-cover shadow-sm bg-white ring-2 ring-amber-400/50" />
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-extrabold text-lg tracking-tight text-white">ZENOVA <span class="text-amber-400">FRESH</span></h1>
@@ -81,7 +96,7 @@
       </div>
 
       <!-- Action Buttons -->
-      <div class="order-2 md:order-3 flex items-center gap-2 flex-wrap">
+      <div id="headerActions" class="order-2 md:order-3 flex items-center gap-2 flex-wrap">
         <span id="userGreeting" class="hidden lg:inline-block text-[11px] text-amber-300 font-semibold px-2"></span>
 
         <button type="button" onclick="window.openPolicyModal('returns')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold border border-amber-500/30 transition">
@@ -444,7 +459,7 @@
 
         <label class="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer">
           <input id="agreePolicyChk" type="checkbox" checked class="mt-0.5 rounded text-emerald-600" />
-          <span>I agree to the <button type="button" onclick="window.openPolicyModal('returns')" class="text-emerald-700 font-bold underline">Return Policy</button> (Fruits, veggies &amp; dairy are non-returnable; sealed items eligible within 24h only if expired/damaged with photo proof).</span>
+          <span>I agree to the <button type="button" onclick="window.openPolicyModal('returns')" class="text-emerald-700 font-bold underline">Return Policy</button> (Report spoiled or wrong fresh items at delivery; otherwise non-returnable; sealed items eligible within 24h only if expired/damaged with photo proof).</span>
         </label>
 
         <button id="placeOrderBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg transition">
@@ -511,7 +526,7 @@
       <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
         <h4 class="font-extrabold text-xs text-rose-900 uppercase">Delete My Account &amp; Personal Data</h4>
         <p class="text-[11px] text-rose-800 leading-relaxed">
-          Permanently deletes your Zenova Fresh login credentials, saved profile, and personal contact records. Completed financial order logs required by Nigerian tax/accounting law are anonymized.
+          Permanently deletes your Zenova Fresh login credentials, saved profile, and personal contact records. Order records may be kept where Nigerian tax or accounting law requires it.
         </p>
         <button type="button" id="deleteMyAccountBtn" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs transition">
           🗑️ Permanently Delete My Account
@@ -592,7 +607,7 @@
         <h4 class="font-extrabold text-base text-slate-900">🛡️ Return, Exchange &amp; Refund Policy</h4>
         <ul class="list-disc pl-5 text-xs text-slate-800 space-y-1.5 leading-relaxed">
           <li><strong>No Return / No Exchange Policy:</strong> Maximum products sold on Zenova Fresh are strictly <strong>not eligible for return or exchange</strong> once delivered.</li>
-          <li><strong>Fruits, Vegetables &amp; Dairy Excluded:</strong> Fresh fruits, vegetables, eggs, milk, paneer, curd, bread, and all chilled/perishable items are <strong>strictly non-returnable and non-exchangeable</strong> under any circumstance.</li>
+          <li><strong>Fruits, Vegetables &amp; Dairy Excluded:</strong> Fresh fruits, vegetables, eggs, milk, paneer, curd, bread, and all chilled/perishable items are <strong>non-returnable and non-exchangeable</strong> once accepted. If they arrive spoiled, damaged or wrong, tell us at delivery with a photo. This does not limit your rights under Nigerian law.</li>
           <li><strong>Only Expired or Damaged Eligible Products:</strong> Sealed, non-perishable packaged items may only be returned or exchanged if delivered <strong>past their expiry date</strong> or <strong>physically damaged upon arrival</strong>.</li>
           <li><strong>Strict 24-Hour (1-Day) Window + Photo Proof:</strong> Customers must report eligible expired or damaged items <strong>within 1 day (24 hours) of delivery</strong> and provide <strong>clear picture/video proof</strong> showing the expiry date or damage alongside the Order ID via WhatsApp (<strong>+234 906 786 2223</strong>).</li>
           <li><strong>Refunds (If Eligible):</strong> Once verified and approved by our quality team, eligible items will be exchanged or refunded to your original payment method within 3–5 business days.</li>
@@ -675,7 +690,7 @@
       signOut,
       deleteUser
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB1d3DJjJ5_nUCAIgVWNwOcJOJ0FWTOw0I",
@@ -916,13 +931,26 @@
       populateReturnProductDropdown();
     });
 
-    // Real-time Orders Sync
-    onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snapshot) => {
-      allOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    // Orders: admins see all, customers see their own, guests fetch one by Order ID
+    let stopOrders = null;
+    const esc = (v) => String(v ?? "").replace(/[&<>"'`]/g, (c) => "&#" + c.charCodeAt(0) + ";");
+    function watchOrders() {
+      if (stopOrders) stopOrders();
+      stopOrders = null;
+      allOrders = [];
       renderAdminOrders(allOrders);
-      renderRecentOrderPills();
-      if (activeTrackedRef) renderLiveTracker(activeTrackedRef);
-    });
+      if (!currentUser) return;
+      const q = isAdmin
+        ? query(collection(db, "orders"), orderBy("createdAt", "desc"))
+        : query(collection(db, "orders"), where("customerUid", "==", currentUser.uid));
+      stopOrders = onSnapshot(q, (snapshot) => {
+        allOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((x, y) => (y.createdAt?.seconds || 0) - (x.createdAt?.seconds || 0));
+        renderAdminOrders(allOrders);
+        renderRecentOrderPills();
+        if (activeTrackedRef) renderLiveTracker(activeTrackedRef);
+      }, (err) => console.warn("Orders:", err.message));
+    }
 
     // Render Storefront Grid
     function renderProducts() {
@@ -1052,7 +1080,7 @@
 
       const name = document.getElementById("custName").value.trim();
       const email = document.getElementById("custEmail").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
+      const phone = normalizeNigerianPhone(document.getElementById("custPhone").value.trim());
       const address = document.getElementById("custAddress").value.trim();
       const areaRaw = document.getElementById("custArea").value;
       const [areaName, coordsStr, deliveryTier, deliveryFeeRaw] = areaRaw.split("|");
@@ -1064,9 +1092,13 @@
         return alert("Please fill in your name, email, WhatsApp phone, and Lagos delivery address.");
       }
 
+      if (!/^\+234[789][01]\d{8}$/.test(phone)) {
+        return alert("Please enter a valid Nigerian mobile number, for example 0803 123 4567.");
+      }
+
       const itemsSubtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
       const totalAmount = itemsSubtotal + deliveryFee;
-      const txRef = "ZF-" + Date.now();
+      const txRef = "ZF-" + Date.now() + "-" + Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
 
       if ((method === "paystack" || method === "flutterwave") && totalAmount <= 0) {
         return alert("Some items in your basket are awaiting price confirmation. Please choose 'Pay on Delivery' or 'Direct Bank Transfer' to submit your order.");
@@ -1094,7 +1126,7 @@
           createdAt: serverTimestamp()
         };
 
-        await addDoc(collection(db, "orders"), orderPayload);
+        await setDoc(doc(db, "orders", txRef), orderPayload);
 
         localOrderRefs = [txRef, ...localOrderRefs.filter(r => r !== txRef)].slice(0, 10);
         localStorage.setItem("zenova_my_orders", JSON.stringify(localOrderRefs));
@@ -1117,7 +1149,7 @@
           amount: totalAmount * 100,
           currency: "NGN",
           reference: txRef,
-          onSuccess: async (transaction) => await saveOrderToFirestore("PAID (Paystack)", transaction.reference),
+          onSuccess: async (transaction) => await saveOrderToFirestore("VERIFY IN PAYSTACK", transaction.reference),
           onCancel: () => alert("Paystack checkout closed.")
         });
       } else if (method === "flutterwave") {
@@ -1131,7 +1163,7 @@
           customizations: { title: "Zenova Fresh", description: "1-Hour Express Groceries & Essentials" },
           callback: async (response) => {
             if (response.status === "successful" || response.status === "completed") {
-              await saveOrderToFirestore("PAID (Flutterwave)", String(response.transaction_id));
+              await saveOrderToFirestore("VERIFY IN FLUTTERWAVE", String(response.transaction_id));
             }
           }
         });
@@ -1179,9 +1211,15 @@
       renderLiveTracker(ref);
     };
 
-    function renderLiveTracker(ref) {
-      activeTrackedRef = ref.trim();
-      const order = allOrders.find(o => o.orderRef?.toLowerCase() === activeTrackedRef.toLowerCase());
+    async function renderLiveTracker(ref) {
+      activeTrackedRef = ref.trim().toUpperCase();
+      let order = allOrders.find(o => o.orderRef?.toUpperCase() === activeTrackedRef);
+      if (!order && activeTrackedRef && !activeTrackedRef.includes("/")) {
+        const wanted = activeTrackedRef;
+        const snap = await getDoc(doc(db, "orders", wanted)).catch(() => null);
+        if (wanted !== activeTrackedRef) return;
+        if (snap && snap.exists()) order = snap.data();
+      }
       const card = document.getElementById("trackedOrderCard");
       const empty = document.getElementById("trackerEmptyMsg");
 
@@ -1262,7 +1300,7 @@
         mapLayerGroup.clearLayers();
 
         L.marker([hubLat, hubLng]).addTo(mapLayerGroup).bindPopup("<b>Zenova Fresh Express Hub</b><br>Ilupeju / Anthony, Lagos");
-        L.marker([destLat, destLng]).addTo(mapLayerGroup).bindPopup(`<b>Delivery Drop-Off</b><br>${order.deliveryAddress}`);
+        L.marker([destLat, destLng]).addTo(mapLayerGroup).bindPopup(`<b>Delivery Drop-Off</b><br>${esc(order.deliveryAddress)}`);
         L.circleMarker([riderLat, riderLng], {
           radius: 9, color: "#0B192C", fillColor: "#F59E0B", fillOpacity: 1, weight: 3
         }).addTo(mapLayerGroup).bindPopup(`<b>Dispatch Stage:</b> ${info.label}`).openPopup();
@@ -1430,17 +1468,17 @@
         const custWaLink = buildWhatsAppConfirmationUrl(o, "customer");
         return `
         <tr>
-          <td class="p-3 font-mono font-bold">${o.orderRef}</td>
+          <td class="p-3 font-mono font-bold">${esc(o.orderRef)}</td>
           <td class="p-3">
-            <strong>${o.customerName}</strong> (${o.customerPhone})<br/>
-            <span class="text-slate-500">${o.deliveryAddress}</span><br/>
+            <strong>${esc(o.customerName)}</strong> (${esc(o.customerPhone)})<br/>
+            <span class="text-slate-500">${esc(o.deliveryAddress)}</span><br/>
             <a href="${custWaLink}" target="_blank" rel="noopener" class="inline-block mt-1 px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] hover:bg-emerald-200">
               📲 Send WhatsApp Receipt
             </a>
           </td>
-          <td class="p-3">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</td>
+          <td class="p-3">${esc((o.items || []).map(i => `${i.qty}x ${i.name}`).join(", "))}</td>
           <td class="p-3 font-extrabold text-emerald-700">${o.totalNGN > 0 ? formatNGN(o.totalNGN) : 'Confirm Price'}</td>
-          <td class="p-3 uppercase text-[11px]">${o.paymentMethod}<br/><span class="text-slate-500">${o.paymentStatus || o.status || ''}</span></td>
+          <td class="p-3 uppercase text-[11px]">${esc(o.paymentMethod)}<br/><span class="text-slate-500">${esc(o.paymentStatus || o.status || '')}</span></td>
           <td class="p-3">
             <select onchange="window.updateOrderStage('${o.id}', this.value)" class="px-2.5 py-1.5 border rounded-lg font-bold bg-slate-50">
               <option value="RECEIVED" ${(o.trackingStage || 'RECEIVED') === 'RECEIVED' ? 'selected' : ''}>1. Order Received</option>
@@ -1612,6 +1650,7 @@
         greeting.classList.add("hidden");
       }
       document.getElementById("adminToggleBtn").classList.toggle("hidden", !isAdmin);
+      watchOrders();
       renderRecentOrderPills();
     });
 
