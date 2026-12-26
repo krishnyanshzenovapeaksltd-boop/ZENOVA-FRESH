@@ -2,11 +2,12 @@
   "name": "Zenova Fresh",
   "short_name": "Zenova Fresh",
   "description": "Instant essentials, absolute freshness. 1-hour Express Delivery across Ilupeju, Anthony, Maryland, Palmgrove & Ikeja GRA.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B192C",
+  "background_color": "#FFFFFF",
   "theme_color": "#0B192C",
   "categories": ["shopping", "food", "lifestyle"],
   "icons": [
